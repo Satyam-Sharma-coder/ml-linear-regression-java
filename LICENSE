@@ -1,0 +1,149 @@
+
+---
+
+# 📘 `docs/uml/design-notes.md` (FINAL)
+
+```md
+# Design Notes – ML Java Library (Linear Regression)
+
+This document explains the **design rationale**, architectural decisions, and responsibilities of each component in the system.
+
+The goal is to ensure **clarity, extensibility, and correctness**, following SOLID principles and research-grade design standards.
+
+---
+
+## 1. Why a Modular Design?
+
+Machine Learning systems are often tightly coupled and difficult to test.  
+This project intentionally separates concerns to achieve:
+
+- Testability
+- Reusability
+- Mathematical correctness
+- Clean abstractions
+
+Each layer has **one clear responsibility**.
+
+---
+
+## 2. Dataset Layer (`dataset` package)
+
+### Responsibility
+- Hold feature matrix `X` and label vector `y`
+- Validate input dimensions and consistency
+- Enforce immutability after construction
+
+### Why this matters
+- Prevents silent training bugs
+- Ensures reproducibility
+- Separates data concerns from learning logic
+
+### Key Design Decisions
+- `X` is **2D** (`double[][]`) to support multi-feature regression
+- Defensive copying is used to avoid external mutation
+- Validation happens once at construction
+
+---
+
+## 3. Model Layer (`model` package)
+
+### Responsibility
+- Store model parameters (weights, bias)
+- Perform predictions
+- Remain optimizer-agnostic
+
+### Why this matters
+- Model should not know *how* it is trained
+- Allows future optimizers (SGD, Adam, etc.)
+- Matches ML theory separation
+
+---
+
+## 4. Optimizer Layer (`optimizer` package)
+
+### Responsibility
+- Train the model using Gradient Descent
+- Update parameters iteratively
+- Minimize loss function
+
+### Why this matters
+- Training strategy is replaceable
+- Keeps model mathematically clean
+- Enables experimentation
+
+---
+
+## 5. Metrics Layer (`metrics` package)
+
+### Responsibility
+- Evaluate trained model performance
+- Provide quantitative feedback
+
+### Metrics Implemented
+- MSE: Penalizes large errors
+- RMSE: Interpretable error magnitude
+- R²: Variance explanation
+
+### Why separate metrics?
+- Evaluation should not affect training
+- Enables fair benchmarking
+
+---
+
+## 6. Exception Handling (`exception` package)
+
+### Responsibility
+- Represent invalid ML states explicitly
+- Fail fast with meaningful messages
+
+### Why custom exceptions?
+- Prevent silent failures
+- Improve debuggability
+- Essential for library-grade code
+
+---
+
+## 7. Testing Strategy
+
+### Approach
+- Unit tests for each layer
+- No shared mutable state
+- Deterministic results
+
+### Why testing immutability separately?
+- Prevents data leakage
+- Guarantees reproducibility
+- Common ML bug source
+
+---
+
+## 8. Research Perspective
+
+This design aligns with:
+- Academic ML system structure
+- Reproducible research guidelines
+- Open-source best practices
+
+The architecture and UML diagrams are intentionally minimal, focusing on **conceptual clarity rather than implementation noise**.
+
+---
+
+## 9. Future Extensions
+
+- Multivariate regression
+- CSV data loaders
+- Regularization (L1/L2)
+- Advanced optimizers
+
+The current design supports all of the above **without refactoring**.
+
+---
+
+## Final Note
+
+This project prioritizes **thinking before coding**.
+
+Every class exists for a reason.  
+Every dependency is intentional.
+
+This is not just code — it is a **designed ML system**.
